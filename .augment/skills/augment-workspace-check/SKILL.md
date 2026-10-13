@@ -1,6 +1,6 @@
 ---
 name: augment-workspace-check
-description: Sprawdza konfigurację Augment/Auggie w tym repozytorium: rules, agents, skills, commands, hooks, permissions i ignore. Użyj przy konfiguracji lub diagnostyce workspace.
+description: "Sprawdza konfigurację Augment/Auggie w tym repozytorium: rules, agents, skills, commands, hooks, permissions i ignore. Użyj przy konfiguracji lub diagnostyce workspace."
 ---
 
 # Kontrola workspace Augment

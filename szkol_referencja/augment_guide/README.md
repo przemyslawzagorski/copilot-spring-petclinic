@@ -104,6 +104,20 @@ auggie login
 Token uwierzytelniający jest sekretem użytkownika. Nigdy nie zapisuj wyniku
 `auggie token print` w repozytorium, logach szkoleniowych ani zrzutach ekranu.
 
+### 4. Przygotuj Javę i Mavena w WSL
+
+Agent Auggie uruchamia polecenia (`./mvnw`, testy) w WSL, nie w Windows. JDK i
+konfiguracja Mavena z Windows nie są tam widoczne:
+
+```bash
+java -version        # projekt wymaga Java 17+
+ls ~/.m2/settings.xml
+```
+
+- Zainstaluj JDK 17+ w dystrybucji WSL.
+- Jeśli korzystasz z firmowego Nexusa, skopiuj `settings.xml` z
+  `/mnt/c/Users/<USER>/.m2/` do `~/.m2/` w WSL.
+
 ## Szybki start
 
 W katalogu głównym repozytorium uruchom:
@@ -157,9 +171,11 @@ Możesz też uruchomić kontrolę konfiguracji:
 | Zmiany plików | `/diffs` |
 | Szczegóły narzędzi | `/verbose` |
 
-Prompt Enhancer działa tylko w interactive mode i tylko wtedy, gdy pole wejścia
-zawiera tekst. Po `Ctrl+P` zawsze przeczytaj i popraw wygenerowany prompt przed
-wysłaniem.
+W interactive mode Prompt Enhancer działa, gdy pole wejścia zawiera tekst. Po
+`Ctrl+P` przeczytaj i popraw wygenerowany prompt przed wysłaniem. W trybie
+`--print` służy do tego flaga `--enhance-prompt`
+(`auggie -p --enhance-prompt "..."`). Auggie wypisuje wtedy ulepszony prompt i
+od razu go wykonuje, bez możliwości poprawki.
 
 ## Mapa pojęć
 
@@ -167,9 +183,9 @@ wysłaniem.
 |---|---|---|
 | `.github/copilot-instructions.md` | `CLAUDE.md` | `CLAUDE.md`, `AGENTS.md`, `.augment/rules/*.md` |
 | `.github/instructions/*.instructions.md` | hierarchiczne `CLAUDE.md` | `.augment/rules/*.md` lub hierarchiczne `CLAUDE.md`/`AGENTS.md` |
-| `.github/prompts/*.prompt.md` | `.claude/commands/*.md` | `.augment/commands/*.md` |
+| `.github/prompts/*.prompt.md` | `.claude/commands/*.md` | `.augment/commands/*.md` (`.github/prompts/` nie jest wczytywany) |
 | `.github/skills/*/SKILL.md` | `.claude/skills/*/SKILL.md` | `.augment/skills/*/SKILL.md` oraz kompatybilne lokalizacje |
-| `.github/agents/*.agent.md` | `.claude/agents/*.md` | `.augment/agents/*.md` |
+| `.github/agents/*.agent.md` | `.claude/agents/*.md` | `.augment/agents/*.md` oraz `.claude/agents/*.md` |
 | `.github/hooks/*.json` | `.claude/settings.json` | `hooks` w `.augment/settings.json` |
 | ustawienia narzędzi agenta | `permissions` | `toolPermissions` i ograniczenia subagenta |
 | `.copilotignore` | `permissions.deny` (⚠️ `.claudeignore` nie działa) | `.augmentignore` oraz `.gitignore` |
@@ -227,6 +243,11 @@ samej nazwie.
 Subagenci znajdują się w `.augment/agents/*.md`. Każdy ma niezależne okno
 kontekstu, własny prompt i opcjonalne ograniczenia narzędzi.
 
+Auggie 0.35.0 wczytuje też agentów z `.claude/agents/*.md`. Przy tej samej
+nazwie (`mentor`, `reviewer`, `tdd-expert`, `exercise-validator`) wygrywa
+wersja z `.augment/agents/`. Pole `tools: Read, Grep, Glob` z formatu Claude
+Code daje w Auggie narzędzia `view` i `codebase-retrieval`.
+
 ```yaml
 ---
 name: reviewer
@@ -260,6 +281,13 @@ tworzy komendę:
 ```
 
 Komendy mogą mieć `description`, `argument-hint` i opcjonalny `model`.
+`$ARGUMENTS` w treści zastępowany jest tekstem wpisanym po nazwie komendy.
+
+Prompty z `.github/prompts/` są przeniesione do `.augment/commands/prompts/`
+(np. `/prompts:refiner`, `/prompts:project-onboarding`). Zmiany względem
+oryginału: `${input:...}` zastąpione `$ARGUMENTS`, pole `agent:` zastąpione
+poleceniem delegacji do subagenta, a `test-feature-builder` używa
+`feature-builder` zamiast `Researcher`/`Implementer`.
 Wbudowane komendy mają pierwszeństwo, dlatego nazwy własne nie powinny używać
 np. `help`, `model`, `rules`, `skills` ani `agents`.
 
@@ -274,7 +302,9 @@ auggie command training:validate all
 
 Repo zawiera aktywne hooki WSL w `.augment/settings.json`:
 
-- `SessionStart` - przekazuje minimalny kontekst workspace,
+- `SessionStart` - uruchamia `session-info.sh`; w Auggie 0.35.0 jego
+  `additionalContext` (ani zwykły stdout) nie trafia do modelu, choć
+  dokumentacja to opisuje (sprawdzone w trybie `-p` i w TUI),
 - `PreToolUse` - blokuje destrukcyjne komendy i zapis plików wrażliwych,
 - `Stop` - przypomina o testach, ale nie blokuje zakończenia.
 
@@ -302,9 +332,13 @@ Lokalne zarządzanie:
 
 ```bash
 auggie mcp list
-auggie mcp add publiczne-api -- python szkol_referencja/copilot_training_self_paced/mcp_ex_api/api_sever.py
-auggie mcp remove publiczne-api
+auggie mcp add publiczne-api --local \
+  --command "$HOME/.venvs/petclinic-mcp/bin/python" \
+  --args "szkol_referencja/copilot_training_self_paced/mcp_ex_api/api_sever.py"
+auggie mcp remove --local publiczne-api
 ```
+
+Przygotowanie środowiska Python i pułapki: `09_mcp_server/AUGMENT.md`.
 
 Auggie obsługuje transporty `stdio`, `http` i `sse`. Ustawienia MCP wspierają
 `${workspaceFolder}` w `command`, `args` i `url`.
@@ -342,9 +376,14 @@ narzędzia `find-tool` i `execute-tool`.
 
 1. Sprawdź `/hooks`.
 2. Zweryfikuj matcher i nazwę narzędzia.
-3. Upewnij się, że skrypt `.sh` ma prawa wykonania w WSL.
+3. Skrypty w repo nie mają bitu wykonania. `settings.json` wywołuje je przez
+   `bash ...sh`; przy teście ręcznym też użyj `bash`.
 4. Uruchom hook ręcznie z fixture JSON.
-5. Włącz logi: `auggie --log-level debug`.
+5. Błąd `set: pipefail: invalid option name` oznacza windowsowe końce linii
+   (CRLF) w skrypcie. Napraw: `sed -i 's/\r$//' .augment/hooks/*.sh scripts/hooks/*.py`.
+   `.gitattributes` wymusza LF dla `*.sh` i `*.py`, ale dotyczy to dopiero
+   nowego checkoutu.
+6. Włącz logi: `auggie --log-level debug`.
 
 ### CLI nie działa w Windows
 
@@ -357,7 +396,7 @@ wewnątrz tej samej dystrybucji WSL.
 | Moduł | Adaptacja Augment |
 |---|---|
 | 01 - podstawy | `01_podstawy_copilot_chat/AUGMENT.md` |
-| 02 - kontekst i prompty | Użyj oryginalnych ćwiczeń oraz Prompt Enhancer |
+| 02 - kontekst i prompty | Oryginalne ćwiczenia; zamiast `@workspace` pytaj bez prefiksu, zamiast `#file:` podaj ścieżkę pliku (mapa w `01_podstawy_copilot_chat/AUGMENT.md`). Prompt Enhancer: `Ctrl+P` lub `--enhance-prompt` |
 | 03 - konfiguracja | `03_konfiguracja_zespolowa/AUGMENT.md` |
 | 04 - hooki | `04_hooks_i_guardrails/AUGMENT.md` |
 | 05 - skills | `05_skills/AUGMENT.md` |
@@ -365,7 +404,7 @@ wewnątrz tej samej dystrybucji WSL.
 | 07 - bezpieczeństwo | Użyj oryginalnych ćwiczeń |
 | 08 - custom agenty | `08_custom_agenty/AUGMENT.md` |
 | 09 - MCP | `09_mcp_server/AUGMENT.md` |
-| 10 - Copilot Python SDK | Specyficzny dla Copilota; brak odpowiednika w tej ścieżce |
+| 10 - Copilot Python SDK | Ćwiczenia używają Copilot SDK. Odpowiednik Augmenta: [Auggie Python SDK](https://docs.augmentcode.com/cli/sdk-python) (`pip install auggie-sdk`, logowanie przez `auggie login`, funkcje Pythona jako narzędzia przez `functions=[...]`). Gotowe rozwiązania z modułu 10 wymagają Copilota |
 | 11 - Agentic AI | `11_bonus_agentic_ai/AUGMENT.md` |
 
 ## Oficjalna dokumentacja

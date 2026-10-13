@@ -19,7 +19,7 @@ patterns = (
     r"\brm\s+-rf\b",
     r"\bgit\s+reset\s+--hard\b",
     r"\bDROP\s+(TABLE|DATABASE)\b",
-    r"\bFORMAT\b",
+    r"\bformat(\.com)?\s+[a-z]:",
     r"\bRemove-Item\b.*\s-Recurse\b.*\s-Force\b",
 )
 denied = any(re.search(pattern, command, re.IGNORECASE) for pattern in patterns)

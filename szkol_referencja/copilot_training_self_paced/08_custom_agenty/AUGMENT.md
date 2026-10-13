@@ -26,7 +26,15 @@ Utwórz `.augment/agents/performance-analyst.md` według wzoru powyżej. Dodaj
 format raportu: plik, problem, wpływ i rozwiązanie. Sprawdź przez `/agents`, a
 następnie poproś głównego agenta o delegację analizy encji `Owner` i `Visit`.
 
-## Ex 20: least privilege
+## Ex 20: handoff i least privilege
+
+Auggie nie wczytuje `.github/agents/*.agent.md`, więc `researcher`,
+`implementer` ani triada `spec-writer` / `spec-reviewer` / `spec-implementer`
+nie są dostępne jako subagenci. Format Augmenta nie ma `handoffs:`. Aby
+przećwiczyć przekazanie, utwórz dwa pliki w `.augment/agents/` (np. badacz z
+`tools: view, codebase-retrieval` i implementator bez ograniczeń) i poproś
+głównego agenta o uruchomienie ich po kolei, z wynikiem pierwszego jako
+wejściem drugiego.
 
 Porównaj `.augment/agents/reviewer.md` z `tdd-expert.md`. Reviewer ma wyłącznie
 narzędzia odczytu, a TDD Expert może edytować i uruchamiać procesy. Opis roli nie

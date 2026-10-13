@@ -9,11 +9,11 @@
 ### Krok 1: Zainstaluj zależności
 
 ```bash
-pip install mcp httpx
+pip install "mcp>=1.9,<2" httpx
 # lub z .venv:
 python -m venv .venv
 .venv\Scripts\activate    # Windows
-pip install mcp httpx
+pip install "mcp>=1.9,<2" httpx
 ```
 
 ### Krok 2: Dodaj do `.mcp.json` (root projektu)

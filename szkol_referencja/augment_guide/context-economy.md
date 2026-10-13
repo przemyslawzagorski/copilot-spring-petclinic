@@ -317,8 +317,10 @@ and `PostToolUse` hooks can inject text into the model context (via stdout or
 `additionalContext`). That text is billed like any other context on every
 subsequent call. `PreToolUse`, `SessionEnd` and `Stop` do not inject.
 
-No hooks were configured on this machine, so there is **no measurement** here —
-only the documented contract. Treat injected hook output with the same
+Observed in Auggie 0.35.0 (2026-10-13, `-p` and TUI): the `SessionStart` hook
+ran, but neither its plain stdout nor its `additionalContext` reached the
+model. `systemMessage` from `PostToolUse` and `Stop` is shown to the user only.
+Token cost was not measured. Treat injected hook output with the same
 suspicion as an `always_apply` rule.
 
 ## Verify it yourself

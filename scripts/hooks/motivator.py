@@ -17,8 +17,13 @@ tool_name = input_data.get("tool_name", "")
 
 # Reaguj tylko na edycje plikow
 FILE_TOOLS = [
+    # GitHub Copilot
     "create_file", "replace_string_in_file", "editFiles",
     "edit_file", "multi_replace_string_in_file",
+    # Claude Code
+    "Edit", "Write", "MultiEdit",
+    # Auggie CLI
+    "str-replace-editor", "save-file", "apply_patch",
 ]
 if tool_name not in FILE_TOOLS:
     print(json.dumps({"continue": True}))

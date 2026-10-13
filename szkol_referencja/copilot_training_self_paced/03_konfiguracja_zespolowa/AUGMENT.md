@@ -15,6 +15,10 @@ Sprawdź aktywne źródła przez:
 /rules
 ```
 
+Auggie 0.35.0 nie ma komendy `/init`. Odpowiednik: poproś agenta o
+przeanalizowanie repo i zaproponowanie `AGENTS.md` albo reguły w
+`.augment/rules/`, a potem sprawdź wynik przez `/rules` w nowej sesji.
+
 Auggie zachowuje sesje, które można wznowić przez `/sessions`. Trwałych zasad
 projektu nie zapisuj wyłącznie w historii rozmowy; umieszczaj je w commitowanych
 rules albo `CLAUDE.md`.

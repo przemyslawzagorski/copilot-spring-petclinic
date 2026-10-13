@@ -10,7 +10,7 @@
 | Chat view | `auggie` w terminalu |
 | Ask | `/ask` |
 | Plan | `/plan` |
-| Agent | `/task` lub zwykły prompt z narzędziami |
+| Agent | zwykły prompt (tryb domyślny); `/task` otwiera tylko listę zadań |
 | Quick Chat | `/btw <pytanie>` |
 | `@workspace` | Automatycznie indeksowane repo |
 | `#file` | Ścieżka pliku albo `@nazwa-pliku` |

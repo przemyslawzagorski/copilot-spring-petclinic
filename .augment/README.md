@@ -9,8 +9,8 @@ Ten katalog zawiera natywne przykłady konfiguracji Auggie CLI dla szkolenia.
 | Zasady projektu | `CLAUDE.md` | Współdzielone z Claude Code, automatycznie czytane przez Auggie |
 | Reguły kontekstowe | `.augment/rules/` | Natywne dla Augmenta |
 | Skills | `.claude/skills/` i `.augment/skills/` | Wspólny standard Agent Skills |
-| Subagenci | `.augment/agents/` | Natywne przykłady Augmenta |
-| Komendy | `.augment/commands/` | Natywne slash commands |
+| Subagenci | `.augment/agents/` i `.claude/agents/` | Przy tej samej nazwie wygrywa `.augment/agents/` |
+| Komendy | `.augment/commands/` | Natywne slash commands; `prompts/` to odpowiedniki `.github/prompts/` |
 | Hooki i permissions | `.augment/settings.json` | Egzekwowane przez Auggie CLI |
 
 Nie kopiujemy całej konfiguracji Copilota i Claude Code. Duplikat powstaje tylko
