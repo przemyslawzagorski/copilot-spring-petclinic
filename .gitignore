@@ -71,6 +71,7 @@ _site/
 
 # Large MCP toolbox binary
 szkol_referencja/**/toolbox
+szkol_referencja/**/toolbox-v*
 szkol_referencja/**/toolbox.exe
 szkol_referencja/**/toolbox.local.yaml
 **/mcp_for_databases/toolbox

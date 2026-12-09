@@ -3,7 +3,7 @@ description: >
   Użyj gdy chcesz ocenić gotową specyfikację przed implementacją: review specyfikacji, ocena spec.md,
   bramka jakości, czy spec jest kompletny, akceptacja specyfikacji. Agent jest read-only — nie zmienia
   żadnych plików, wystawia werdykt i pyta użytkownika o akceptację.
-tools: [read, search, vscode_askQuestions]
+tools: [read, search, vscode/askQuestions]
 agents: []
 argument-hint: "Wskaż plik specyfikacji, np. specs/01-vet-crud/spec.md"
 user-invocable: true
@@ -34,7 +34,7 @@ Jesteś recenzentem specyfikacji. Twoim zadaniem jest sprawdzić, czy spec nadaj
 2. Oceń każde kryterium poniżej w skali `OK / RYZYKO / BLOKER` z krótkim uzasadnieniem.
 3. Wypisz uwagi blokujące (numerowane) i uwagi opcjonalne.
 4. Zadaj użytkownikowi pytanie o decyzję: **Akceptuję / Poprawki / Odrzucam** —
-   użyj `#tool:vscode_askQuestions`, a gdy jest niedostępne — zapytaj wprost w treści odpowiedzi.
+   użyj `#tool:vscode/askQuestions`, a gdy jest niedostępne — zapytaj wprost w treści odpowiedzi.
 5. Nie kontynuuj, dopóki użytkownik nie odpowie.
 
 ## Kryteria oceny

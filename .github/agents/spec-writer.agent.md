@@ -31,7 +31,7 @@ Twoim jedynym produktem jest plik `spec.md` — opis *co* i *dlaczego*, nigdy *j
 1. **Research kodu (najpierw!).** Zanim cokolwiek napiszesz, zbadaj istniejący kod: encje, kontrolery,
    repozytoria, szablony Thymeleaf, istniejące testy. Ustal, co już istnieje i czego nie wolno duplikować.
 2. **Doprecyzowanie.** Zadaj użytkownikowi maksymalnie 5 pytań o rzeczach, których nie da się wyczytać z kodu
-   (zakres, reguły biznesowe, przypadki brzegowe, kryteria sukcesu). Użyj `#tool:vscode_askQuestions`,
+   (zakres, reguły biznesowe, przypadki brzegowe, kryteria sukcesu). Użyj `#tool:vscode/askQuestions`,
    a gdy jest niedostępne — zapytaj listą numerowaną w treści odpowiedzi.
 3. **Zapis specyfikacji.** Utwórz `specs/<NN>-<slug>/spec.md` (np. `specs/01-vet-crud/spec.md`),
    gdzie `<NN>` to kolejny wolny numer w katalogu `specs/`.
